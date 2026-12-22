@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+  Jedox RKA Table Tools - help / install page
+
+  Purpose: target of the report link. Report HYPERLINKs point here with an anchor:
+      =HYPERLINK("https://<server>/pr/custom/rka/table-tools.html#jtt=toggle", "Table Tools")
+  - Extension installed: it catches the link, this page never opens, select mode switches.
+  - Not installed:       this page opens and explains how to install it.
+
+  Host it on the Jedox server (e.g. /pr/custom/rka/) so the extension also runs here
+  and the page can show "installed". Elsewhere it shows "not installed".
+
+  Configure below: STORE_URL (Chrome Web Store link, empty = hide button) and CONTACT.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jedox RKA Table Tools</title>
+<style>
+  :root { --ok:#188038; --err:#c5221f; --muted:#5f6368; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 "Segoe UI", system-ui, sans-serif; color:#202124; background:#f1f3f4; }
+  header { background:#000; color:#fff; padding:14px 24px; display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:17px; font-weight:600; margin:0; }
+  main { max-width:760px; margin:24px auto; padding:0 16px; }
+  .card { background:#fff; border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,.12); padding:20px 24px; margin-bottom:16px; }
+  .status { display:flex; gap:14px; align-items:flex-start; border-left:5px solid var(--muted); }
+  .status.ok  { border-left-color:var(--ok); }
+  .status.err { border-left-color:var(--err); }
+  .status .dot { flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+                 color:#fff; font-weight:700; background:var(--muted); }
+  .status.ok .dot { background:var(--ok); }
+  .status.err .dot { background:var(--err); }
+  .status h2 { margin:0 0 4px; font-size:16px; }
+  .status p { margin:0; color:#3c4043; }
+  h3 { margin:0 0 8px; font-size:15px; }
+  ol { margin:0; padding-left:20px; }
+  li { margin:4px 0; }
+  code { background:#f1f3f4; padding:1px 5px; border-radius:4px; font:12.5px Consolas, monospace; }
+  .btn { display:inline-block; margin-top:12px; background:#1a73e8; color:#fff; text-decoration:none;
+         padding:8px 16px; border-radius:6px; font-weight:600; }
+  .btn:hover { background:#1765cc; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  .lang { margin-left:auto; }
+  .lang button { all:unset; cursor:pointer; color:#bdc1c6; padding:0 4px; font-size:12px; }
+  .lang button.on { color:#fff; font-weight:600; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true">
+    <rect width="128" height="128" rx="26" fill="#000" stroke="#3c4043" stroke-width="4"/>
+    <g fill="#1a73e8"><rect x="18" y="18" width="28" height="20" rx="5"/><rect x="50" y="18" width="28" height="20" rx="5"/><rect x="82" y="18" width="28" height="20" rx="5"/></g>
+    <g fill="#5f6368"><rect x="18" y="44" width="28" height="18" rx="5"/><rect x="50" y="44" width="28" height="18" rx="5"/><rect x="82" y="44" width="28" height="18" rx="5"/><rect x="18" y="68" width="28" height="18" rx="5"/><rect x="50" y="68" width="28" height="18" rx="5"/><rect x="18" y="92" width="28" height="18" rx="5"/></g>
+    <circle cx="96" cy="96" r="30" fill="#000"/><circle cx="96" cy="96" r="26" fill="#34a853"/>
+    <path d="M81 84h30l-11 14v14l-8-5v-9z" fill="#fff"/>
+  </svg>
+  <h1>Jedox RKA Table Tools</h1>
+  <div class="lang"><button data-l="de">DE</button><button data-l="en">EN</button></div>
+</header>
+
+<main>
+  <div class="card status" id="status">
+    <div class="dot" id="dot">…</div>
+    <div><h2 id="st-title"></h2><p id="st-text"></p></div>
+  </div>
+
+  <div class="card" id="install">
+    <h3 data-t="installTitle"></h3>
+    <ol>
+      <li data-t="step1"></li>
+      <li data-t="step2"></li>
+      <li data-t="step3"></li>
+    </ol>
+    <a class="btn" id="store" target="_blank" rel="noopener" hidden data-t="storeBtn"></a>
+    <p class="muted" id="contact"></p>
+  </div>
+
+  <div class="card">
+    <h3 data-t="whatTitle"></h3>
+    <p data-t="whatText"></p>
+    <ol>
+      <li data-t="use1"></li>
+      <li data-t="use2"></li>
+      <li data-t="use3"></li>
+      <li data-t="use4"></li>
+    </ol>
+    <p class="muted" data-t="privacy"></p>
+  </div>
+</main>
+
+<script>
+  // ---- configuration ----
+  const STORE_URL = "";   // e.g. "https://chromewebstore.google.com/detail/<id>"  (empty = hide button)
+  const CONTACT   = "";   // e.g. "Questions: Jedox support team, support@example.com"
+
+  const T = {
+    en: {
+      checking: "Checking…",
+      okTitle: "Extension is installed",
+      okText: v => `Version ${v} is active in this browser. If a report link opened this page, reload the Jedox report (F5) so the extension can attach to it, then click the link again.`,
+      errTitle: "Extension not installed",
+      errText: "The report link needs the browser extension “Jedox RKA Table Tools”. It is not installed or not enabled in this browser.",
+      installTitle: "How to install",
+      step1: "Use Google Chrome or Microsoft Edge.",
+      step2: "Install the extension “Jedox RKA Table Tools” (button below) or ask your IT department to roll it out.",
+      step2NoStore: "Ask your IT department or the Jedox project team to install the extension “Jedox RKA Table Tools”.",
+      step3: "Reload the Jedox report (F5) and click the link again.",
+      storeBtn: "Open in Chrome Web Store",
+      whatTitle: "What does it do?",
+      whatText: "Mark a range in a Jedox report and filter and sort it in a data grid, like in Excel.",
+      use1: "Switch on select mode: report link, toolbar icon or Alt+Shift+T.",
+      use2: "Drag a box around the table, including its column headings.",
+      use3: "Click a column name to sort, or the arrow next to it to filter.",
+      use4: "Copy puts the rows as shown on the clipboard, ready to paste into Excel.",
+      privacy: "Read-only: the extension only reads what the report shows. It sends no data anywhere.",
+    },
+    de: {
+      checking: "Wird geprüft…",
+      okTitle: "Extension ist installiert",
+      okText: v => `Version ${v} ist in diesem Browser aktiv. Wenn ein Report-Link diese Seite geöffnet hat, den Jedox-Report neu laden (F5), damit sich die Extension einklinken kann, und den Link erneut anklicken.`,
+      errTitle: "Extension nicht installiert",
+      errText: "Der Report-Link benötigt die Browser-Extension „Jedox RKA Table Tools“. Sie ist in diesem Browser nicht installiert oder nicht aktiviert.",
+      installTitle: "So wird sie eingebunden",
+      step1: "Google Chrome oder Microsoft Edge verwenden.",
+      step2: "Die Extension „Jedox RKA Table Tools“ installieren (Button unten) oder bei der IT-Abteilung die Verteilung anfragen.",
+      step2NoStore: "Bei der IT-Abteilung oder dem Jedox-Projektteam die Installation der Extension „Jedox RKA Table Tools“ anfragen.",
+      step3: "Den Jedox-Report neu laden (F5) und den Link erneut anklicken.",
+      storeBtn: "Im Chrome Web Store öffnen",
+      whatTitle: "Was macht sie?",
+      whatText: "Einen Bereich in einem Jedox-Report markieren und in einem Datengrid filtern und sortieren – wie in Excel.",
+      use1: "Auswahlmodus einschalten: Report-Link, Symbol in der Symbolleiste oder Alt+Shift+T.",
+      use2: "Einen Rahmen um die Tabelle ziehen, mit den Spaltenüberschriften.",
+      use3: "Spaltennamen anklicken zum Sortieren, den Pfeil daneben zum Filtern.",
+      use4: "Copy legt die angezeigten Zeilen in die Zwischenablage, direkt in Excel einfügbar.",
+      privacy: "Nur lesend: Die Extension liest nur, was der Report anzeigt, und sendet keine Daten.",
+    },
+  };
+
+  let lang = /^de/i.test(navigator.language) ? "de" : "en";
+  let installed = null;   // null = still checking
+
+  function render() {
+    const t = T[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(el => {
+      const key = el.dataset.t === "step2" && !STORE_URL ? "step2NoStore" : el.dataset.t;
+      el.textContent = t[key];
+    });
+    document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+    const st = document.getElementById("status");
+    st.className = "card status" + (installed === null ? "" : installed ? " ok" : " err");
+    document.getElementById("dot").textContent = installed === null ? "…" : installed ? "✓" : "!";
+    document.getElementById("st-title").textContent = installed === null ? t.checking : installed ? t.okTitle : t.errTitle;
+    document.getElementById("st-text").textContent = installed ? t.okText(installed) : installed === false ? t.errText : "";
+    document.getElementById("install").hidden = !!installed;
+    const store = document.getElementById("store");
+    store.hidden = !STORE_URL; if (STORE_URL) store.href = STORE_URL;
+    document.getElementById("contact").textContent = CONTACT;
+  }
+
+  document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.l; render(); });
+
+  // The extension's content script sets data-jtt-version on <html> (only on *.jedox.com).
+  function check() {
+    const v = document.documentElement.getAttribute("data-jtt-version");
+    if (v) { installed = v; render(); return true; }
+    return false;
+  }
+  render();
+  if (!check()) {
+    new MutationObserver((_, obs) => { if (check()) obs.disconnect(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-jtt-version"] });
+    setTimeout(() => { if (installed === null) { installed = false; render(); } }, 1500);
+  }
+</script>
+</body>
+</html>
