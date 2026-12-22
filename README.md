@@ -4,11 +4,12 @@ Browser extension for Chrome and Edge (111+). Mark a range in a Jedox report, in
 workbook or a Canvas, and filter and sort it in a data grid, like in Excel.
 The report itself is not changed. Nothing leaves the browser.
 
-## Install (local)
+## Install
 
-1. Open `chrome://extensions` or `edge://extensions` and switch on **Developer mode**.
-2. **Load unpacked** and select this folder (the one with `manifest.json`).
-3. Reload open Jedox tabs (F5).
+1. Download **Source code (zip)** from the [latest release](https://github.com/rkarg/jedox-rka-table-tools/releases/latest) and extract it to a permanent folder.
+2. Open `chrome://extensions` or `edge://extensions` and switch on **Developer mode**.
+3. **Load unpacked** and select the extracted folder (the one with `manifest.json`).
+4. Reload open Jedox tabs (F5).
 
 Active on `https://*.jedox.com/*`. For another server add its address to both `matches` lists in `manifest.json`.
 
@@ -61,7 +62,7 @@ Commands: `#jtt=on`, `#jtt=off`, `#jtt=toggle`. Put `help/table-tools.html` on t
 
 `build-zip.ps1` creates `dist\jedox-rka-table-tools-<version>.zip`.
 
-## Together with Jedox RKA Cell Aggregator
+## Together with [Jedox RKA Cell Aggregator](https://github.com/rkarg/jedox-rka-cell-aggregator)
 
 Both can be installed side by side (own shortcut, link command and names). Use select mode of one at a time.
 
